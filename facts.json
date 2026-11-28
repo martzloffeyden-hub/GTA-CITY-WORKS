@@ -1,0 +1,99 @@
+{
+  "name": "City Works LS",
+  "repo": "GTA-CITY-WORKS",
+  "assembly": "CityWorks",
+  "category": "city",
+  "tagline": "Road works, modular buildings and storm-killed traffic signals that change Los Santos over time",
+  "summary": "Streets of Los Santos stop being frozen: StreetsLA, LADWP and Caltrans crews open and close work sites at real-world hours, container-module apartment blocks rise on vacant lots over a few game weeks, and thunderstorms knock out traffic signals until a police officer and a repair crew arrive. Nothing restricts the player; closures only re-route NPC traffic.",
+  "highlights": [
+    "Six road-work kinds (repair, resurfacing, water main, sewer, freeway night closure, water main break) with LA agency schedules",
+    "Full closures remove road nodes in a 32 m box so NPC traffic takes a real detour; lane closures get cone tapers and a speed zone",
+    "Modular container buildings on vacant lots found by raycast: permit, grading, foundation, crane-set modules, finishing, lit windows at night",
+    "Construction progress counts only legal work hours (LAMC 41.40) on the in-game calendar and survives save and reload",
+    "Storm outages put signals on steady red; drivers stop, roll or blow through, a crash brings police sooner, an officer directs traffic, LADOT adds STOP signs and repairs",
+    "Publishes CityWorks.DeadSignals so Road Law LS skips red-light tickets at dead signals"
+  ],
+  "how_it_works": "A single GTA.Script (CityWorks.CityScript, split over five partial-class files) does cheap per-frame work for dead-signal drivers and night lights, and a once-per-second pass that converts the in-game date to absolute game minutes (Rules.GameMinute), rolls Poisson events for new work sites, water main breaks, building permits and signal failures, and advances each saved Work and Plot. Props, crews and trucks are streamed in around the player (230 m for works, 250 m for plots) and deleted when far away, during missions and cutscenes, and on script abort. State is saved to scripts\\CityWorks.state as pipe-separated W and P lines. All schedules and probabilities live in the engine-free Rules class, which the test bench exercises directly.",
+  "controls": [
+    { "keys": "Ctrl+Shift+G", "action": "Demo: open a road work site on the street in front of you" },
+    { "keys": "Ctrl+Shift+Z", "action": "Demo: kill the signals at the nearest signalized intersection within 160 m" },
+    { "keys": "Ctrl+Alt+G", "action": "Demo: find a vacant lot and post a permit; press again near the site to advance one construction phase" }
+  ],
+  "requirements": [
+    { "name": "ScriptHookV", "version": "current build for your GTA V version", "required": true },
+    { "name": "ScriptHookVDotNet 3", "version": "3.7.0 nightly (built against nightly.188)", "required": true },
+    { "name": "Road Law LS", "version": "any build that reads CityWorks.DeadSignals", "required": false },
+    { "name": "Extreme Weather", "version": "any build that sets LS_WEATHER_OVERRIDE", "required": false }
+  ],
+  "config": [
+    { "section": "General", "key": "Enabled", "default": "true", "description": "Master switch for the whole mod" },
+    { "section": "General", "key": "Notifications", "default": "true", "description": "Show ticker notifications (new works, permits, outages, repairs)" },
+    { "section": "RoadWorks", "key": "Enabled", "default": "true", "description": "Enable road work sites" },
+    { "section": "RoadWorks", "key": "NewSitesPerDay", "default": "4", "description": "New work sites scheduled per game day around you (0-40)" },
+    { "section": "RoadWorks", "key": "WaterMainBreaksPerDay", "default": "0.4", "description": "Water main break emergencies per game day (0-10)" },
+    { "section": "RoadWorks", "key": "MaxSites", "default": "8", "description": "Maximum simultaneous work sites (0-30)" },
+    { "section": "Buildings", "key": "Enabled", "default": "true", "description": "Enable modular building construction" },
+    { "section": "Buildings", "key": "NewPlotsPerWeek", "default": "2", "description": "New building permits per game week in neighborhoods that are building (0-50)" },
+    { "section": "Buildings", "key": "MaxPlots", "default": "4", "description": "Maximum buildings under construction at once (0-20)" },
+    { "section": "Buildings", "key": "DurationScale", "default": "1.0", "description": "1.0 is about 19 work days (4 calendar weeks); 0.25 is four times faster (0.05-10)" },
+    { "section": "Signals", "key": "StormOutages", "default": "true", "description": "Let storms knock out traffic signals" },
+    { "section": "Signals", "key": "PoliceTrafficControl", "default": "true", "description": "An officer comes to direct traffic at a dead intersection" },
+    { "section": "Keys", "key": "DemoRoadWork", "default": "Control+Shift+G", "description": "Key for the road work demo" },
+    { "section": "Keys", "key": "DemoSignalFailure", "default": "Control+Shift+Z", "description": "Key for the dead-signal demo" },
+    { "section": "Keys", "key": "DemoBuilding", "default": "Control+Alt+G", "description": "Key for the building demo and phase advance" }
+  ],
+  "bus": {
+    "publishes": [
+      { "key": "CityWorks.DeadSignals", "type": "float[]", "meaning": "x,y world coordinate pairs of intersections whose signals are currently dead; empty when none" }
+    ],
+    "reads": [
+      { "key": "LS_WEATHER_OVERRIDE", "from": "Extreme Weather", "meaning": "true while a hurricane-class storm is running; raises the signal failure rate" }
+    ]
+  },
+  "tests": {
+    "count": 69,
+    "bench": "tests/CityTests.cs",
+    "what": "Pure rules: date maths, road and work kinds, durations, closure windows, crew and construction hours, building phases, module layout, lot acceptance, failure rates, crossing-mode distributions, LADOT and police delays, officer axis alternation, and save-file round trip with damaged lines."
+  },
+  "stats": { "cs_lines": 1640, "source_files": 6 },
+  "status": {
+    "level": "loaded",
+    "evidence": "scripts\\CityWorks.log has 18 lines: 5 INIT lines (5 sessions, 15-16 Nov), one WORK_PLANNED line, and repeated SUSPEND mission lines. No errors. No SIGNAL_* or PLOT_* events were logged, so outages and buildings have no gameplay evidence. The state file holds one saved work site."
+  },
+  "compat": { "legacy": "supported", "enhanced_compile": "fails: GTA.Ped.Create, GTA.Prop.Create, GTA.Vehicle.Create", "enhanced_runtime": "untested" },
+  "player_safety": "The script never tasks, blocks, tickets or damages the player: closures only re-route NPC traffic and driver tasks skip the player. Work trucks are locked. Frozen props are ordinary world objects, and NPC cars running a dead signal could still hit the player's vehicle.",
+  "limitations": [
+    "Only road works have field evidence; dead-signal outages and building construction were not seen in the logs",
+    "Vacant-lot detection relies on ground material names and rejects some lots that look empty",
+    "Dead-signal driving is a steering heuristic on top of traffic AI; cars already past the line can still collide",
+    "Closed road boxes are a fixed 32 m and can strand a car that was routed through before the closure",
+    "Does not compile against the Enhanced probe; Enhanced runtime is untested"
+  ],
+  "roadmap": [
+    "Port entity creation to the Enhanced API (World.Create* style calls) and test on Enhanced",
+    "Play-test dead signals and building construction over several sessions and tune the rates",
+    "More building types and lots beyond the build-zone whitelist",
+    "Optional on-screen map markers for active work sites"
+  ],
+  "history": [
+    { "date": "2026-11-15", "event": "First build installed with its default INI (zero-warning build, 69 rule checks passing)" },
+    { "date": "2026-11-16", "event": "Played in story mode: a Caltrans night closure was planned and the mod suspended and resumed around missions" },
+    { "date": "2026-11-28", "event": "Source cleaned, translated to English and staged as a standalone repository with a build script" }
+  ],
+  "human_contributions": [
+    "Set the 'nothing blocks the player' rule: closures only re-route NPC traffic (stated in CityScript.cs and the INI header)",
+    "Chose Los Angeles as the model: real agencies, real work hours, 72-hour no-parking notice, LAMC 41.40 construction hours",
+    "Chose the 'Hope on Alvarado' container-module housing as the building concept and required real vacant lots at street level",
+    "Specified the dead-signal story: all-way stop, half of drivers ignore it, officer directs traffic, LADOT signs then repair",
+    "Required that Road Law LS never fines the player at a dead signal, which led to the CityWorks.DeadSignals key",
+    "Required that everything is put back during missions and cutscenes"
+  ],
+  "source_matched": "SRC CityWorks.dll SHA-256 E060278F8D97F84B41B40ACCD9F1D386A0836496FA21F03FF3EC749DF5343F19 matches E:\\GTA_PROFILS_V1\\Desactives\\scripts\\CityWorks.dll (not present in the game scripts folder, which has only the INI, log and state). The five src files and tests in the project root are the current source; BUILD_REPORT.txt agrees (69 tests, same hash).",
+  "excluded": [
+    "CityWorks.dll and tests/CityTests.exe: compiled binaries",
+    "INSTALL.ps1 and ROLLBACK.ps1: hard-coded private paths; replaced by scripts/install.ps1 and uninstall.ps1",
+    "BUILD_AND_TEST.ps1 and BUILD_REPORT.txt: replaced by scripts/build.ps1",
+    "BACKUP_CODEROUTE: backup copy of another mod's DLL",
+    "CityWorks.log and CityWorks.state: runtime files"
+  ]
+}

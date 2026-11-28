@@ -1,0 +1,27 @@
+City Works LS 1.0.0 - install
+
+Road works, modular buildings and storm-killed traffic signals that change Los Santos over time
+
+REQUIREMENTS (GTA V Legacy, story mode)
+  - ScriptHookV current build for your GTA V version
+  - ScriptHookVDotNet 3 3.7.0 nightly (built against nightly.188)
+  - Road Law LS any build that reads CityWorks.DeadSignals (optional)
+  - Extreme Weather any build that sets LS_WEATHER_OVERRIDE (optional)
+
+INSTALL
+  1. Right-click the zip > Properties > Unblock, then extract it.
+  2. Copy the "scripts" folder into your GTA V folder (next to GTA5.exe). It adds:
+     scripts/CityWorks.dll
+     scripts/CityWorks.ini
+  3. Start story mode.
+
+CONTROLS
+  Ctrl+Shift+G           Demo: open a road work site on the street in front of you
+  Ctrl+Shift+Z           Demo: kill the signals at the nearest signalized intersection within 160 m
+  Ctrl+Alt+G             Demo: find a vacant lot and post a permit; press again near the site to advance one construction phase
+
+UNINSTALL
+  Delete the files above (plus the .log / state files the mod created next to them).
+
+Never use script mods in GTA Online.
+Docs, source and bug reports: https://github.com/martzloffeyden-hub/GTA-CITY-WORKS
